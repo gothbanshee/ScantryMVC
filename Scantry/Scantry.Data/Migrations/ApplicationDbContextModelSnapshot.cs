@@ -258,11 +258,8 @@ namespace Scantry.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HouseholdProductId"));
 
-                    b.Property<string>("Category")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(20)")
+                    b.Property<int>("Category")
+                        .HasColumnType("int")
                         .HasComment("Category of the product - user-defined.");
 
                     b.Property<int>("CurrentQuantity")
@@ -429,7 +426,7 @@ namespace Scantry.Data.Migrations
                         .HasColumnType("int")
                         .HasComment("Id of the reported Product, if applicable.");
 
-                    b.Property<int>("Status")
+                    b.Property<int>("TicketStatus")
                         .HasColumnType("int")
                         .HasComment("Current status of the ticket; changed by admin.");
 

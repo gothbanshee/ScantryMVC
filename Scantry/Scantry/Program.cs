@@ -34,6 +34,7 @@ builder.Services.AddScoped<IRepository, Repository>();
 builder.Services.AddScoped<IHouseholdService, HouseholdService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IHouseholdProductService, HouseholdProductService>();
+builder.Services.AddScoped<ITicketService, TicketService>();
 
 builder.Services.AddHttpClient<IProductService, ProductService>(client =>
 {
@@ -45,6 +46,10 @@ builder.Services.AddHttpClient<IProductService, ProductService>(client =>
 builder.Services.Configure<IdentityOptions>(builder.Configuration.GetSection("IdentityOptions"));
 
 WebApplication app = builder.Build();
+
+string? adminEmail = app.Configuration["SeedAdmin:Email"];
+string? adminPassword = app.Configuration["SeedAdmin:Password"];
+await IdentitySeeder.SeedAdminAsync(app.Services, adminEmail, adminPassword);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -66,6 +71,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
 
 app.MapControllerRoute(
     name: "default",

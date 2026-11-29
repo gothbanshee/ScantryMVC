@@ -91,7 +91,22 @@ namespace Scantry.Core.Services
             return null;
         }
 
-        public async Task<int> CreateGlobalProductFromExternalAsync(ProductServiceModel product)
+        public async Task<int> CreateProductManually(ProductServiceModel productModel)
+        {
+            Product? alreadyExists = await repository.FirstOrDefaultAsync<Product>(p => p.Barcode == productModel.Barcode);
+
+            if (alreadyExists != null)
+            {
+                return int.MaxValue;
+            }
+
+            await repository.AddAsync<Product>(productModel.ToEntity());
+            await repository.SaveChangesAsync();
+
+            return productModel.ProductId;
+        }
+
+        public async Task<int> CreateProductFromExternalAsync(ProductServiceModel product)
         {
             await repository.AddAsync(product.ToEntity());
             await repository.SaveChangesAsync();
@@ -114,9 +129,11 @@ namespace Scantry.Core.Services
             Product? product = await repository.FirstOrDefaultTrackedAsync<Product>(p => p.ProductId == model.ProductId);
 
             if (product == null)
+            {
                 return false;
+            }
 
-            product = model.ToEntity();
+            model.ToUpdatedEntity(product);
 
             return await repository.SaveChangesAsync() > 0;
         }

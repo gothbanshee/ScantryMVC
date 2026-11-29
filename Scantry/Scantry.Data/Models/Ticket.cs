@@ -15,7 +15,7 @@ namespace Scantry.Data.Models
 
         [Required]
         [Comment("Current status of the ticket; changed by admin.")]
-        public TicketStatus Status { get; set; }
+        public TicketStatus TicketStatus { get; set; }
 
         [Required]
         [Comment("Ticket type; initially set by user.")]

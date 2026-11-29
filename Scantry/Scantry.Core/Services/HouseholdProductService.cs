@@ -4,6 +4,7 @@ using Scantry.Core.Extensions;
 using Scantry.Core.Models;
 using Scantry.Data.Models;
 using Scantry.Data.Repositories;
+using Scantry.GCommon.Enums;
 using static Scantry.Core.Extensions.MappingExtensions;
 using static Scantry.GCommon.Constants.EntityValidationConstants;
 
@@ -78,7 +79,9 @@ namespace Scantry.Core.Services
                 .FirstOrDefaultAsync(p => p.HouseholdProductId == householdProductId);
 
             if (householdProduct == null)
+            {
                 return null;
+            }
 
             await IsUserAMember(householdProduct.HouseholdId, userId);
 
@@ -91,7 +94,9 @@ namespace Scantry.Core.Services
                 .FirstOrDefaultTrackedAsync<HouseholdProduct>(hp => hp.HouseholdProductId == model.HouseholdProductId);
 
             if (householdProduct == null)
+            {
                 return false;
+            }
 
             await IsUserAMember(householdProduct.HouseholdId, userId);
 
@@ -102,7 +107,7 @@ namespace Scantry.Core.Services
 
         public async Task<bool> DeleteHouseholdProductAsync(int householdProductId, string userId)
         {
-            var householdProduct = await repository
+            HouseholdProduct? householdProduct = await repository
                 .All<HouseholdProduct>()
                 .FirstOrDefaultAsync(hp => hp.HouseholdProductId == householdProductId);
 
@@ -133,9 +138,7 @@ namespace Scantry.Core.Services
         {
             await IsUserAMember(householdId, userId);
 
-            var existingHouseholdProduct = await repository
-                .AllTracked<HouseholdProduct>()
-                .FirstOrDefaultAsync(hp => hp.HouseholdId == householdId && hp.ProductId == productId);
+            HouseholdProduct? existingHouseholdProduct = await repository.FirstOrDefaultTrackedAsync<HouseholdProduct>(hp => hp.HouseholdId == householdId && hp.ProductId == productId);
 
             if (existingHouseholdProduct != null)
             {
@@ -150,14 +153,13 @@ namespace Scantry.Core.Services
                     ProductId = productId,
                     CurrentQuantity = 1,
                     MinimumThreshold = 1,
-                    Category = "General",
+                    Category = HouseholdProductCategory.Other,
                     IsFavourite = false
                 };
 
                 await repository.AddAsync(newHouseholdProduct);
+                await repository.SaveChangesAsync();
             }
-
-            await repository.SaveChangesAsync();
         }
     }
 }

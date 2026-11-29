@@ -1,0 +1,139 @@
+﻿@model Scantry.Core.Models.TicketServiceModel
+@using Scantry.GCommon.Enums
+
+@{
+    ViewData["Title"] = $"Edit Ticket #{Model.TicketId}";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="mb-0">@ViewData["Title"]</h2>
+            <small class="text-muted">
+                @Html.DisplayNameFor(m => m.CreatedOn): @Model.CreatedOn.ToString("yyyy-MM-dd HH:mm")
+            </small>
+            <br />
+            <small class="text-muted">
+                @Html.DisplayNameFor(m => m.AssignedToAdminName): @(string.IsNullOrWhiteSpace(Model.AssignedToAdminName) ? "Unassigned" : Model.AssignedToAdminName)
+            </small>
+        </div>
+        <span class="badge @GetStatusBadgeClass(Model.TicketStatus) fs-6">
+            @Html.DisplayFor(m => m.TicketStatus)
+        </span>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Edit" asp-route-id="@Model.TicketId" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <input type="hidden" asp-for="TicketId" />
+                <input type="hidden" asp-for="CreatedOn" />
+                <input type="hidden" asp-for="CreatedByUserId" />
+                <input type="hidden" asp-for="AssignedToAdminId" />
+                <input type="hidden" asp-for="ProductId" />
+                <input type="hidden" asp-for="HouseholdId" />
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.TicketType)</dt>
+                    <dd class="col-sm-8 mb-3">
+                        <select asp-for="TicketType"
+                                asp-items="Html.GetEnumSelectList<TicketTypes>()"
+                                class="form-select">
+                        </select>
+                        <span asp-validation-for="TicketType" class="text-danger small"></span>
+                    </dd>
+                </dl>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.TicketStatus)</dt>
+                    <dd class="col-sm-8 mb-3">
+                        <select asp-for="TicketStatus"
+                                asp-items="Html.GetEnumSelectList<TicketStatus>()"
+                                class="form-select">
+                        </select>
+                        <span asp-validation-for="TicketStatus" class="text-danger small"></span>
+                    </dd>
+                </dl>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.Description)</dt>
+                    <dd class="col-sm-8 mb-3">
+                        <textarea asp-for="Description"
+                                  rows="3"
+                                  class="form-control"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </dd>
+                </dl>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.AdminResponse)</dt>
+                    <dd class="col-sm-8 mb-3">
+                        <textarea asp-for="AdminResponse"
+                                  rows="3"
+                                  class="form-control"></textarea>
+                        <span asp-validation-for="AdminResponse" class="text-danger small"></span>
+                    </dd>
+                </dl>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ProductBarcode)</dt>
+                    @if(string.IsNullOrWhiteSpace(Model.ProductBarcode))
+                    {
+                        <dd class="col-sm-4 mb-2">
+                            <a asp-controller="Product" asp-action="Create">Create a new product</a>
+                        </dd>
+                        <dd class="col-sm-4">
+                            <input asp-for="ProductBarcode" class="form-control" />
+                            <span asp-validation-for="ProductBarcode" class="text-danger small"></span>
+                        </dd>
+                    }
+                    else
+                    {
+                        <dd class="col-sm-8 mb-2">
+                            <a asp-controller="Product" asp-action="Edit" asp-route-id="@Model.ProductId">@Model.ProductBarcode</a>
+                        </dd>
+                    }
+                </dl>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.HouseholdName)</dt>
+                    @if(!Model.HouseholdId.HasValue)
+                    {
+                        <dd class="col-sm-4 mb-2">
+                            <a asp-controller="Household" asp-action="Create">Create a new household</a>
+                        </dd>
+                        <dd class="col-sm-4">
+                            <input asp-for="HouseholdId" class="form-control" />
+                            <span asp-validation-for="HouseholdId" class="text-danger small"></span>
+                        </dd>
+                    }
+                    else
+                    {
+                        <dd class="col-sm-8 mb-2">
+                            <a asp-controller="Household" asp-action="Details" asp-route-id="@Model.HouseholdId">@Model.HouseholdName</a>
+                        </dd>
+                    }
+                </dl>
+
+                <div class="d-flex justify-content-end gap-2 mt-3 pt-3 border-top">
+                    <a asp-action="OpenTickets" class="btn btn-warning">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+@functions {
+    string GetStatusBadgeClass(Scantry.GCommon.Enums.TicketStatus status) => status switch {
+        Scantry.GCommon.Enums.TicketStatus.Completed => "bg-success",
+        Scantry.GCommon.Enums.TicketStatus.InProgress => "bg-warning text-dark",
+        Scantry.GCommon.Enums.TicketStatus.Rejected => "bg-danger",
+        _ => "bg-secondary"
+    };
+}

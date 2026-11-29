@@ -7,7 +7,8 @@ namespace Scantry.Core.Contracts
         Task<List<ProductServiceModel>> GetAllProductsAsync();
         Task<int?> GetProductIdByBarcodeAsync(string barcode);
         Task<ProductServiceModel?> FetchProductFromExternalApiAsync(string barcode);
-        Task<int> CreateGlobalProductFromExternalAsync(ProductServiceModel model);
+        Task<int> CreateProductManually(ProductServiceModel productModel);
+        Task<int> CreateProductFromExternalAsync(ProductServiceModel model);
         Task<ProductServiceModel?> GetProductForEditAsync(int productId);
         Task<bool> UpdateProductAsync(ProductServiceModel model);
     }

@@ -1,5 +1,7 @@
 ﻿using Scantry.Core.Models;
 using Scantry.Data.Models;
+using Scantry.GCommon.Enums;
+using static Scantry.GCommon.Messages.TicketMessages;
 
 namespace Scantry.Core.Extensions
 {
@@ -91,6 +93,30 @@ namespace Scantry.Core.Extensions
             }
         }
 
+        extension(Ticket ticket)
+        {
+            public TicketServiceModel ToServiceModel()
+            {
+                return new TicketServiceModel
+                {
+                    TicketId = ticket.TicketId,
+                    TicketStatus = ticket.TicketStatus,
+                    TicketType = ticket.TicketType,
+                    Description = ticket.Description,
+                    AdminResponse = ticket.AdminResponse,
+                    CreatedOn = ticket.CreatedOn,
+                    CompletedOn = ticket.CompletedOn,
+                    CreatedByUserId = ticket.CreatedByUserId,
+                    AssignedToAdminId = ticket.AssignedToAdminId,
+                    AssignedToAdminName = ticket.Admin?.UserName,
+                    ProductId = ticket.ProductId,
+                    ProductBarcode = ticket.Product?.Barcode,
+                    HouseholdId = ticket.HouseholdId,
+                    HouseholdName = ticket.Household?.HouseholdName
+                };
+            }
+        }
+
         /* To entity */
 
         extension(HouseholdServiceModel householdModel)
@@ -134,6 +160,17 @@ namespace Scantry.Core.Extensions
                     SizeValue = productModel.SizeValue
                 };
             }
+
+            public void ToUpdatedEntity(Product product)
+            {
+                product.Barcode = productModel.Barcode;
+                product.ProductType = productModel.ProductType;
+                product.Brand = productModel.Brand;
+                product.Model = productModel.Model;
+                product.Variant = productModel.Variant;
+                product.SizeUnit = productModel.SizeUnit;
+                product.SizeValue = productModel.SizeValue;
+            }
         }
 
         extension(HouseholdProductServiceModel householdProductModel)
@@ -167,6 +204,37 @@ namespace Scantry.Core.Extensions
                     ProductId = householdProduct.Product.ProductId,
                     HouseholdId = householdProduct.HouseholdId
                 };
+            }
+        }
+
+        extension(TicketServiceModel ticketModel)
+        {
+            public Ticket ToEntity()
+            {
+                return new Ticket
+                {
+                    TicketStatus = ticketModel.TicketStatus,
+                    TicketType = ticketModel.TicketType,
+                    Description = ticketModel.Description,
+                    AdminResponse = ticketModel.AdminResponse ?? AdminResponseTicketCreated,
+                    CreatedOn = ticketModel.CreatedOn,
+                    CompletedOn = ticketModel.CompletedOn,
+                    CreatedByUserId = ticketModel.CreatedByUserId,
+                    AssignedToAdminId = ticketModel.AssignedToAdminId,
+                    ProductId = ticketModel.ProductId,
+                    HouseholdId = ticketModel.HouseholdId
+                };
+            }
+
+            public void ToUpdatedEntity(Ticket ticket)
+            {
+                ticket.TicketStatus = ticketModel.TicketStatus;
+                ticket.TicketType = ticketModel.TicketType;
+                ticket.AdminResponse = ticketModel.AdminResponse ?? AdminResponseTicketCreated;
+                ticket.CompletedOn = ticketModel.CompletedOn;
+                ticket.AssignedToAdminId = ticketModel.AssignedToAdminId;
+                ticket.ProductId = ticketModel.ProductId;
+                ticket.HouseholdId = ticketModel.HouseholdId;
             }
         }
     }

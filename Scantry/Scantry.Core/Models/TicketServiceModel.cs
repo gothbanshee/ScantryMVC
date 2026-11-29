@@ -11,7 +11,8 @@ namespace Scantry.Core.Models
         public int TicketId { get; set; }
 
         [Required]
-        public TicketStatus Status { get; set; }
+        [Display(Name = "Status")]
+        public TicketStatus TicketStatus { get; set; }
 
         [Required]
         [Display(Name = "Subject")]
@@ -21,12 +22,11 @@ namespace Scantry.Core.Models
         [MaxLength(TicketTextMaxLength)]
         public string? Description { get; set; }
 
-        [Required]
         [Unicode(true)]
-        [StringLength(TicketTextMaxLength, MinimumLength = TicketTextMinLength,
+        [StringLength(TicketTextMaxLength,
             ErrorMessage = "The Admin response must be between {2} and {1} characters long.")]
         [Display(Name = "Scantry Team Response")]
-        public required string AdminResponse { get; set; }
+        public string? AdminResponse { get; set; }
 
         [Required]
         [Display(Name = "Created on")]
@@ -47,17 +47,21 @@ namespace Scantry.Core.Models
         public string? AssignedToAdminId { get; set; }
 
         [MaxLength(UserNameMaxLength)]
-        [Display(Name = "Responsible admin")]
+        [Display(Name = "Admin")]
         public string? AssignedToAdminName { get; set; }
 
         public int? ProductId { get; set; }
 
         [Display(Name = "Related product barcode")]
+        [StringLength(BarcodeMaxLength, MinimumLength = BarcodeMinLength)]
+        [Unicode(false)]
         public string? ProductBarcode { get; set; }
 
         public int? HouseholdId { get; set; }
 
         [Display(Name = "Related household")]
+        [StringLength(HouseholdNameMaxLength, MinimumLength = HouseholdNameMinLength,
+                ErrorMessage = "The Household name must be between {2} and {1} characters long.")]
         public string? HouseholdName { get; set; }
     }
 }

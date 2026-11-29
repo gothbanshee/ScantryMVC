@@ -1,27 +1,55 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.CodeAnalysis;
 using Scantry.Core.Contracts;
 using Scantry.Core.Models;
+using Scantry.Data;
 using Scantry.Data.Models;
 using Scantry.GCommon.Enums;
-using static Scantry.GCommon.Messages.GeneralMessages;
 using static Scantry.GCommon.Messages.ProductMessages;
 
 namespace Scantry.Controllers
 {
-    [Authorize]
-    public class ProductController(IProductService productService, UserManager<ApplicationUser> userManager) : Controller
+    [Authorize(Roles = IdentitySeeder.AdminRoleName)]
+    public class ProductController(IProductService productService) : Controller
     {
-        private readonly UserManager<ApplicationUser> userManager = userManager;
-
         [HttpGet]
         [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
             List<ProductServiceModel> products = await productService.GetAllProductsAsync();
             return View(products);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Create()
+        {
+            ProductServiceModel product = new(){
+                Barcode = "000000000000",
+                ProductType = "choose type",
+                Brand = "choose brand",
+                Model = "choose model",
+                SizeUnit = SizeUnits.Pieces
+            };
+
+            ViewBag.SizeUnits = new SelectList(GetSizeUnitsList(), product?.SizeUnit);
+
+            return View(product);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(ProductServiceModel product)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewBag.SizeUnits = new SelectList(GetSizeUnitsList(), product.SizeUnit);
+                return View(product);
+            }
+
+            int productId = await productService.CreateProductManually(product);
+
+            return RedirectToAction("Edit", "Product", new {id = productId});
         }
 
         [HttpGet]
@@ -49,6 +77,7 @@ namespace Scantry.Controllers
             }
 
             bool isUpdated = await productService.UpdateProductAsync(product);
+
             if (isUpdated)
             {
                 TempData["SuccessMessage"] = productEditSuccess;

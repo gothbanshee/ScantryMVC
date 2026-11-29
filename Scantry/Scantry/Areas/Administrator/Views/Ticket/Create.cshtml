@@ -1,0 +1,86 @@
+﻿@model Scantry.Core.Models.TicketServiceModel
+@using Scantry.GCommon.Enums
+
+@{
+    ViewData["Title"] = "New Ticket";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="mb-0">@ViewData["Title"]</h2>
+            <small class="text-muted">Submit a request or issue to the Scantry team</small>
+        </div>
+        <span class="badge @GetStatusBadgeClass(Model.TicketStatus) fs-6">
+            @Html.DisplayFor(m => m.TicketStatus)
+        </span>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.TicketType)</dt>
+                    <dd class="col-sm-8 mb-3">
+                        <select asp-for="TicketType"
+                                asp-items="Html.GetEnumSelectList<TicketTypes>()"
+                                class="form-select">
+                        </select>
+                        <span asp-validation-for="TicketType" class="text-danger small"></span>
+                    </dd>
+
+                    <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.Description)</dt>
+                    <dd class="col-sm-8 mb-3">
+                        <textarea asp-for="Description"
+                                  rows="5"
+                                  class="form-control"
+                                  placeholder="Describe the issue or feedback..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </dd>
+
+                    @if (ViewBag.Products is IEnumerable<SelectListItem> products)
+                    {
+                        <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.ProductBarcode)</dt>
+                        <dd class="col-sm-8 mb-3">
+                            <select asp-for="ProductId" asp-items="products" class="form-select">
+                                <option value="">-- None --</option>
+                            </select>
+                            <span asp-validation-for="ProductId" class="text-danger small"></span>
+                        </dd>
+                    }
+
+                    @if (ViewBag.Households is IEnumerable<SelectListItem> households)
+                    {
+                        <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.HouseholdName)</dt>
+                        <dd class="col-sm-8 mb-3">
+                            <select asp-for="HouseholdId" asp-items="households" class="form-select">
+                                <option value="">-- None --</option>
+                            </select>
+                            <span asp-validation-for="HouseholdId" class="text-danger small"></span>
+                        </dd>
+                    }
+                </dl>
+
+                <div class="d-flex justify-content-end gap-2 mt-3 pt-3 border-top">
+                    <a asp-action="AllTickets" class="btn btn-warning">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Submit Ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+@functions {
+    string GetStatusBadgeClass(Scantry.GCommon.Enums.TicketStatus status) => status switch {
+        Scantry.GCommon.Enums.TicketStatus.Completed => "bg-success",
+        Scantry.GCommon.Enums.TicketStatus.InProgress => "bg-warning text-dark",
+        Scantry.GCommon.Enums.TicketStatus.Rejected => "bg-danger",
+        _ => "bg-secondary"
+    };
+}

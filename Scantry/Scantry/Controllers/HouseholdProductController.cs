@@ -1,10 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Scantry.Core.Contracts;
 using Scantry.Core.Models;
-using Scantry.Data.Models;
 using Scantry.GCommon.Enums;
 using static Scantry.Extensions.ClaimsPrincipalExtensions;
 using static Scantry.GCommon.Messages.GeneralMessages;
@@ -183,7 +181,7 @@ namespace Scantry.Controllers
                         return RedirectToAction("Index", "Product");
                     }
 
-                    productId = await productService.CreateGlobalProductFromExternalAsync(externalProduct);
+                    productId = await productService.CreateProductFromExternalAsync(externalProduct);
                 }
 
                 await householdProductService.AddProductToHouseholdAsync(householdId, productId.Value, User.GetUserId());
