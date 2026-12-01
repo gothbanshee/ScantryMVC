@@ -2,18 +2,16 @@
 @using Scantry.GCommon.Enums
 
 @{
-    ViewData["Title"] = "New Ticket";
+    ViewData["Title"] = "Create a new Ticket";
 }
 
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
             <h2 class="mb-0">@ViewData["Title"]</h2>
-            <small class="text-muted">Submit a request or issue to the Scantry team</small>
+            <small class="text-muted">@TicketMessages.GeneralMessageOnCreate</small>
         </div>
-        <span class="badge @GetStatusBadgeClass(Model.TicketStatus) fs-6">
-            @Html.DisplayFor(m => m.TicketStatus)
-        </span>
+        <partial name="_TicketStatusBadge" model="Model.TicketStatus" />
     </div>
 
     <div class="card shadow-sm">
@@ -36,32 +34,57 @@
                         <textarea asp-for="Description"
                                   rows="5"
                                   class="form-control"
-                                  placeholder="Describe the issue or feedback..."></textarea>
+                                  placeholder="@TicketMessages.DescriptionPlaceholder"></textarea>
                         <span asp-validation-for="Description" class="text-danger small"></span>
                     </dd>
+                </dl>
 
-                    @if (ViewBag.Products is IEnumerable<SelectListItem> products)
-                    {
-                        <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.ProductBarcode)</dt>
-                        <dd class="col-sm-8 mb-3">
-                            <select asp-for="ProductId" asp-items="products" class="form-select">
-                                <option value="">-- None --</option>
-                            </select>
-                            <span asp-validation-for="ProductId" class="text-danger small"></span>
-                        </dd>
-                    }
+                @{
+                    var products = (ViewBag.Products as IEnumerable<SelectListItem>)?.ToList() ?? [];
+                    var households = (ViewBag.Households as IEnumerable<SelectListItem>)?.ToList() ?? [];
+                }
 
-                    @if (ViewBag.Households is IEnumerable<SelectListItem> households)
-                    {
-                        <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.HouseholdName)</dt>
-                        <dd class="col-sm-8 mb-3">
+                <div id="product-field-group" class="row" style="display: none;">
+                    <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.ProductBarcode)</dt>
+                    <dd class="col-sm-8 mb-3">
+                        <select asp-for="ProductId" asp-items="products" class="form-select">
+                            <option value="">-- Select a product --</option>
+                        </select>
+                        <span asp-validation-for="ProductId" class="text-danger small"></span>
+                    </dd>
+                </div>
+
+                <div id="missing-barcode-hint" class="row" style="display: none;">
+                    <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.ProductBarcode)</dt>
+                    <dd class="col-sm-8 mb-3">
+                        <div class="alert border mb-0 small">
+                            @TicketMessages.MissingProductBarcodeHint
+                        </div>
+                    </dd>
+                </div>
+
+                <div id="household-field-group" class="row mb-3" style="display: none;">
+                    <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.HouseholdName)</dt>
+                    <dd class="col-sm-8">
+                        @if (households.Count == 0)
+                        {
+                            <span>
+                                @HouseholdMessages.NoHouseholdJoined
+                                <a asp-controller="Household" asp-action="Create">
+                                    @HouseholdMessages.CreateNewHouseholdLink
+                                </a>
+                            </span>
+                            <span asp-validation-for="HouseholdId" class="text-danger small"></span>
+                        }
+                        else
+                        {
                             <select asp-for="HouseholdId" asp-items="households" class="form-select">
-                                <option value="">-- None --</option>
+                                <option value="">-- Select a household --</option>
                             </select>
                             <span asp-validation-for="HouseholdId" class="text-danger small"></span>
-                        </dd>
-                    }
-                </dl>
+                        }
+                    </dd>
+                </div>
 
                 <div class="d-flex justify-content-end gap-2 mt-3 pt-3 border-top">
                     <a asp-action="AllTickets" class="btn btn-warning">Cancel</a>
@@ -74,13 +97,14 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-}
 
-@functions {
-    string GetStatusBadgeClass(Scantry.GCommon.Enums.TicketStatus status) => status switch {
-        Scantry.GCommon.Enums.TicketStatus.Completed => "bg-success",
-        Scantry.GCommon.Enums.TicketStatus.InProgress => "bg-warning text-dark",
-        Scantry.GCommon.Enums.TicketStatus.Rejected => "bg-danger",
-        _ => "bg-secondary"
-    };
+    @{
+        ViewData["TicketTypeSelector"] = "#" + Html.IdFor(m => m.TicketType);
+        ViewData["ProductSelectSelector"] = "#" + Html.IdFor(m => m.ProductId);
+        ViewData["ProductGroupSelector"] = "#product-field-group";
+        ViewData["MissingHintSelector"] = "#missing-barcode-hint";
+        ViewData["HouseholdSelectSelector"] = "#" + Html.IdFor(m => m.HouseholdId);
+        ViewData["HouseholdGroupSelector"] = "#household-field-group";
+    }
+    <partial name="_TicketFieldsScriptPartial" />
 }

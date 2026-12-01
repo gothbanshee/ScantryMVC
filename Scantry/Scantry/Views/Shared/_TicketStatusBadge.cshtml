@@ -1,0 +1,16 @@
+﻿@model Scantry.GCommon.Enums.TicketStatus
+@using Scantry.GCommon.Enums
+
+@{
+    string badgeClass = Model switch
+    {
+        TicketStatus.Completed => "bg-success",
+        TicketStatus.InProgress => "bg-warning text-dark",
+        TicketStatus.Rejected => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
+
+<span class="badge @badgeClass fs-6">
+    @Html.DisplayFor(m => m)
+</span>

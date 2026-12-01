@@ -100,7 +100,7 @@ namespace Scantry.Core.Services
 
             await IsUserAMember(householdProduct.HouseholdId, userId);
 
-            householdProduct = model.ToEditEntity(householdProduct);
+            model.ToEditEntity(householdProduct);
 
             return await repository.SaveChangesAsync() > 0;
         }
@@ -123,9 +123,8 @@ namespace Scantry.Core.Services
 
         public async Task ToggleFavouriteAsync(int householdProductId, string userId)
         {
-            HouseholdProduct? householdProduct = await repository
-                .FirstOrDefaultTrackedAsync<HouseholdProduct>(hp => hp.HouseholdProductId == householdProductId)
-                ?? throw new InvalidOperationException("Household product not found.");
+            HouseholdProduct? householdProduct = await repository.FirstOrDefaultTrackedAsync<HouseholdProduct>(hp => hp.HouseholdProductId == householdProductId)
+                                                 ?? throw new InvalidOperationException("Household product not found.");
 
             await IsUserAMember(householdProduct.HouseholdId, userId);
 

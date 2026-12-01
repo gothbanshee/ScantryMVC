@@ -7,6 +7,7 @@
         public const string NoHouseholdJoined = "You are not a member of any household!";
 
         /* Create household */
+        public const string CreateNewHouseholdLink = "You can create or join a household here.";
         public const string CreateHouseholdSuccess = "You have successfully created a new household!";
 
         /* Rename household */

@@ -17,9 +17,7 @@
                 @Html.DisplayNameFor(m => m.AssignedToAdminName): @(string.IsNullOrWhiteSpace(Model.AssignedToAdminName) ? "Unassigned" : Model.AssignedToAdminName)
             </small>
         </div>
-        <span class="badge @GetStatusBadgeClass(Model.TicketStatus) fs-6">
-            @Html.DisplayFor(m => m.TicketStatus)
-        </span>
+        <partial name="_TicketStatusBadge" model="Model.TicketStatus" />
     </div>
 
     <div class="card shadow-sm">
@@ -117,7 +115,7 @@
                 </dl>
 
                 <div class="d-flex justify-content-end gap-2 mt-3 pt-3 border-top">
-                    <a asp-action="OpenTickets" class="btn btn-warning">Cancel</a>
+                    <a asp-action="AllTickets" class="btn btn-warning">Cancel</a>
                     <button type="submit" class="btn btn-primary">Save Changes</button>
                 </div>
             </form>
@@ -127,13 +125,14 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-}
 
-@functions {
-    string GetStatusBadgeClass(Scantry.GCommon.Enums.TicketStatus status) => status switch {
-        Scantry.GCommon.Enums.TicketStatus.Completed => "bg-success",
-        Scantry.GCommon.Enums.TicketStatus.InProgress => "bg-warning text-dark",
-        Scantry.GCommon.Enums.TicketStatus.Rejected => "bg-danger",
-        _ => "bg-secondary"
-    };
+    @{
+        ViewData["TicketTypeSelector"] = "#" + Html.IdFor(m => m.TicketType);
+        ViewData["ProductSelectSelector"] = "#" + Html.IdFor(m => m.ProductId);
+        ViewData["ProductGroupSelector"] = "#product-field-group";
+        ViewData["MissingHintSelector"] = "#missing-barcode-hint";
+        ViewData["HouseholdSelectSelector"] = "#" + Html.IdFor(m => m.HouseholdId);
+        ViewData["HouseholdGroupSelector"] = "#household-field-group";
+    }
+    <partial name="_TicketFieldsScriptPartial" />
 }

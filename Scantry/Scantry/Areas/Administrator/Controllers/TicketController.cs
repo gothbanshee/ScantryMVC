@@ -14,7 +14,7 @@ namespace Scantry.Areas.Administrator.Controllers
 {
     [Area("Administrator")]
     [Authorize(Roles = IdentitySeeder.AdminRoleName)]
-    public class TicketController(ITicketService ticketService) : Controller
+    public class TicketController(ITicketService ticketService, IProductService productService, IHouseholdService householdService) : Controller
     {
         [HttpGet]
         public async Task<IActionResult> AllTickets()
@@ -33,13 +33,16 @@ namespace Scantry.Areas.Administrator.Controllers
         }
 
         [HttpGet]
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
             TicketServiceModel model = new()
             {
                 TicketStatus = TicketStatus.New,
                 AdminResponse = AdminResponseTicketCreated
             };
+
+            await PopulateProducts();
+            await PopulateHouseholdsForTicketCreator(User.GetUserId());
 
             return View(model);
         }
@@ -49,6 +52,9 @@ namespace Scantry.Areas.Administrator.Controllers
         {
             if (!ModelState.IsValid)
             {
+                await PopulateProducts();
+                await PopulateHouseholdsForTicketCreator(User.GetUserId());
+
                 ViewBag.ErrorMessage = InvalidTicketType;
                 return View(model);
             }
@@ -61,12 +67,12 @@ namespace Scantry.Areas.Administrator.Controllers
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
-            TicketServiceModel? ticketModel = await ticketService.GetTicketByIdAsync(id);
+            TicketServiceModel? ticketModel = await ticketService.GetTicketByIdAsync(id, User.GetUserId(), User.IsInRole(IdentitySeeder.AdminRoleName));
 
             if (ticketModel == null)
             {
                 TempData["ErrorMessage"] = TicketNotFound;
-                return RedirectToAction("AllTickets", "Ticket");
+                return RedirectToAction(nameof(AllTickets));
             }
 
             return View(ticketModel);
@@ -80,11 +86,15 @@ namespace Scantry.Areas.Administrator.Controllers
             if (ticket == null)
             {
                 TempData["ErrorMessage"] = TicketNotFound;
-                return RedirectToAction("AllTickets", "Ticket");
+                return RedirectToAction(nameof(AllTickets));
             }
 
-            ViewBag.TicketTypes = new SelectList(GetTicketTypesList(), ticket.TicketType);
-            ViewBag.TicketStatus = new SelectList(GetTicketStatusList(), ticket.TicketStatus);
+            await PopulateProducts();
+
+            if (ticket.CreatedByUserId != null)
+            {
+                await PopulateHouseholdsForTicketCreator(ticket.CreatedByUserId);
+            }
 
             return View(ticket);
         }
@@ -94,8 +104,12 @@ namespace Scantry.Areas.Administrator.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewBag.TicketTypes = new SelectList(GetTicketTypesList(), ticket.TicketType);
-                ViewBag.TicketStatus = new SelectList(GetTicketStatusList(), ticket.TicketStatus);
+                await PopulateProducts();
+
+                if (ticket.CreatedByUserId != null)
+                {
+                    await PopulateHouseholdsForTicketCreator(ticket.CreatedByUserId);
+                }
 
                 return View(ticket);
             }
@@ -113,23 +127,31 @@ namespace Scantry.Areas.Administrator.Controllers
                 TempData["ErrorMessage"] = GeneralError;
             }
 
-            return RedirectToAction("AllTickets", "Ticket");
+            return RedirectToAction(nameof(AllTickets));
         }
 
-        private static List<string> GetTicketTypesList()
+        private async Task PopulateProducts()
         {
-            return [.. typeof(TicketTypes)
-                .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
-                .Where(f => f.IsLiteral && !f.IsInitOnly && f.FieldType == typeof(string))
-                .Select(f => (string)f.GetValue(null)!)];
+            List<ProductServiceModel> products = await productService.GetAllProductsAsync();
+
+            ViewBag.Products = products.Select(p => new SelectListItem
+            {
+                Value = p.ProductId.ToString(),
+                Text = $"{p.Barcode} - {p.Brand} {p.Model}"
+            })
+                                       .ToList();
         }
 
-        private static List<string> GetTicketStatusList()
+        private async Task PopulateHouseholdsForTicketCreator(string userId)
         {
-            return [.. typeof(TicketStatus)
-                .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
-                .Where(f => f.IsLiteral && !f.IsInitOnly && f.FieldType == typeof(string))
-                .Select(f => (string)f.GetValue(null)!)];
+            List<HouseholdServiceModel> households = await householdService.GetAllHouseholdsForUserWithoutProductsAsync(userId);
+
+            ViewBag.Households = households.Select(h => new SelectListItem
+            {
+                Value = h.HouseholdId.ToString(),
+                Text = h.HouseholdName
+            })
+                                           .ToList();
         }
     }
 }

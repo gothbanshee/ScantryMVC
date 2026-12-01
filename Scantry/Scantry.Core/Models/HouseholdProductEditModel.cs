@@ -1,6 +1,5 @@
 ﻿using Scantry.GCommon.Enums;
 using System.ComponentModel.DataAnnotations;
-using static Scantry.GCommon.Constants.EntityValidationConstants;
 using static Scantry.GCommon.Messages.HouseholdProductMessages;
 
 namespace Scantry.Core.Models

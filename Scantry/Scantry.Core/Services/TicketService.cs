@@ -38,13 +38,21 @@ namespace Scantry.Core.Services
             return openTickets;
         }
 
-        public async Task<TicketServiceModel?> GetTicketByIdAsync(int ticketId)
+        public async Task<TicketServiceModel?> GetTicketByIdAsync(int ticketId, string userId, bool isAdmin)
         {
-            Ticket? ticket = await repository.FirstOrDefaultAsync<Ticket>(t => t.TicketId == ticketId);
+            Ticket? ticket = await repository.GetAllWithPredicate<Ticket>(t => t.TicketId == ticketId)
+                                             .Include(t => t.Product)
+                                             .Include(t => t.Household)
+                                             .FirstOrDefaultAsync();
 
             if (ticket == null)
             {
                 return null;
+            }
+
+            if (ticket.CreatedByUserId != userId && !isAdmin)
+            {
+                throw new UnauthorizedAccessException();
             }
 
             return ticket.ToServiceModel();
@@ -118,6 +126,17 @@ namespace Scantry.Core.Services
             }
 
             return await repository.SaveChangesAsync() > 0;
+        }
+
+        public async Task<List<TicketServiceModel>> GetAllTicketForUserAsync(string userId)
+        {
+            List<TicketServiceModel> userTickets = await repository.GetAllWithPredicate<Ticket>(t => t.CreatedByUserId == userId)
+                                                                   .Include(t => t.Product)
+                                                                   .Include(t => t.Household)
+                                                                   .Select(t => t.ToServiceModel())
+                                                                   .ToListAsync();
+
+            return userTickets;
         }
     }
 }

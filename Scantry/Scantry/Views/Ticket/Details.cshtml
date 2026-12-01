@@ -1,0 +1,64 @@
+﻿@model Scantry.Core.Models.TicketServiceModel
+
+@{
+    ViewData["Title"] = $"Ticket #{Model.TicketId}";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="mb-0">@ViewData["Title"]</h2>
+            <small class="text-muted">
+                @Html.DisplayNameFor(m => m.CreatedOn): @Model.CreatedOn.ToString("yyyy-MM-dd HH:mm")
+            </small>
+        </div>
+        <partial name="_TicketStatusBadge" model="Model.TicketStatus" />
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">@Html.DisplayNameFor(m => m.TicketType)</dt>
+                <dd class="col-sm-8">@Html.DisplayFor(m => m.TicketType)</dd>
+
+                <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Description)</dt>
+                <dd class="col-sm-8">
+                    @if (!string.IsNullOrWhiteSpace(Model.Description))
+                    {
+                        <p class="mb-0 text-break">@Model.Description</p>
+                    }
+                    else
+                    {
+                        <span class="text-muted">No description provided.</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-4">@Html.DisplayNameFor(m => m.AdminResponse)</dt>
+                <dd class="col-sm-8 fw-semibold">@Model.AdminResponse</dd>
+
+                <dt class="col-sm-4">@Html.DisplayNameFor(m => m.CompletedOn)</dt>
+                <dd class="col-sm-8">
+                    @(Model.CompletedOn.HasValue ? Model.CompletedOn.Value.ToString("yyyy-MM-dd HH:mm") : "Pending")
+                </dd>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ProductBarcode))
+                {
+                    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ProductBarcode)</dt>
+                    <dd class="col-sm-8">@Model.ProductBarcode</dd>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.HouseholdName))
+                {
+                    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.HouseholdName)</dt>
+                    <dd class="col-sm-8">
+                        <a asp-controller="Household" asp-action="Details" asp-route-id="@Model.HouseholdId">@Model.HouseholdName</a>
+                    </dd>
+                }
+            </dl>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a asp-action="MyTickets" class="btn btn-warning">Back to my tickets</a>
+    </div>
+</div>

@@ -12,9 +12,7 @@
                 @Html.DisplayNameFor(m => m.CreatedOn): @Model.CreatedOn.ToString("yyyy-MM-dd HH:mm")
             </small>
         </div>
-        <span class="badge @GetStatusBadgeClass(Model.TicketStatus) fs-6">
-            @Html.DisplayFor(m => m.TicketStatus)
-        </span>
+        <partial name="_TicketStatusBadge" model="Model.TicketStatus" />
     </div>
 
     <div class="card shadow-sm">
@@ -31,7 +29,7 @@
                     }
                     else
                     {
-                        <span class="text-muted">No description provided.</span>
+                        <span class="text-muted">@TicketMessages.NoDescriptionProvided</span>
                     }
                 </dd>
 
@@ -46,13 +44,15 @@
                 @if (!string.IsNullOrWhiteSpace(Model.ProductBarcode))
                 {
                     <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ProductBarcode)</dt>
-                    <dd class="col-sm-8"><code>@Model.ProductBarcode</code></dd>
+                    <dd class="col-sm-8">@Model.ProductBarcode</dd>
                 }
 
                 @if (!string.IsNullOrWhiteSpace(Model.HouseholdName))
                 {
                     <dt class="col-sm-4">@Html.DisplayNameFor(m => m.HouseholdName)</dt>
-                    <dd class="col-sm-8">@Model.HouseholdName</dd>
+                    <dd class="col-sm-8">
+                        <a asp-controller="Household" asp-action="Details" asp-route-id="@Model.HouseholdId">@Model.HouseholdName</a>
+                    </dd>
                 }
             </dl>
         </div>
@@ -62,12 +62,3 @@
         <a asp-action="AllTickets" class="btn btn-warning">Back to all tickets</a>
     </div>
 </div>
-
-@functions {
-    string GetStatusBadgeClass(Scantry.GCommon.Enums.TicketStatus status) => status switch {
-        Scantry.GCommon.Enums.TicketStatus.Completed => "bg-success",
-        Scantry.GCommon.Enums.TicketStatus.InProgress => "bg-warning text-dark",
-        Scantry.GCommon.Enums.TicketStatus.Rejected => "bg-danger",
-        _ => "bg-secondary"
-    };
-}

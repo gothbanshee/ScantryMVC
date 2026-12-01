@@ -1,0 +1,110 @@
+﻿@model Scantry.Core.Models.TicketServiceModel
+@using Scantry.GCommon.Enums
+
+@{
+    ViewData["Title"] = "Create a new Ticket";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="mb-0">@ViewData["Title"]</h2>
+            <small class="text-muted">@TicketMessages.GeneralMessageOnCreate</small>
+        </div>
+        <partial name="_TicketStatusBadge" model="Model.TicketStatus" />
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.TicketType)</dt>
+                    <dd class="col-sm-8 mb-3">
+                        <select asp-for="TicketType"
+                                asp-items="Html.GetEnumSelectList<TicketTypes>()"
+                                class="form-select">
+                        </select>
+                        <span asp-validation-for="TicketType" class="text-danger small"></span>
+                    </dd>
+
+                    <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.Description)</dt>
+                    <dd class="col-sm-8 mb-3">
+                        <textarea asp-for="Description"
+                                  rows="5"
+                                  class="form-control"
+                                  placeholder="@TicketMessages.DescriptionPlaceholder"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </dd>
+                </dl>
+
+                @{
+                    var products = (ViewBag.Products as IEnumerable<SelectListItem>)?.ToList() ?? [];
+                    var households = (ViewBag.Households as IEnumerable<SelectListItem>)?.ToList() ?? [];
+                }
+
+                <div id="product-field-group" class="row" style="display: none;">
+                    <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.ProductBarcode)</dt>
+                    <dd class="col-sm-8 mb-3">
+                        <select asp-for="ProductId" asp-items="products" class="form-select">
+                            <option value="">-- Select a product --</option>
+                        </select>
+                        <span asp-validation-for="ProductId" class="text-danger small"></span>
+                    </dd>
+                </div>
+
+                <div id="missing-barcode-hint" class="row" style="display: none;">
+                    <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.ProductBarcode)</dt>
+                    <dd class="col-sm-8 mb-3">
+                        <div class="alert border mb-0 small">
+                            @TicketMessages.MissingProductBarcodeHint
+                        </div>
+                    </dd>
+                </div>
+
+                <div id="household-field-group" class="row mb-3" style="display: none;">
+                    <dt class="col-sm-4 col-form-label">@Html.DisplayNameFor(m => m.HouseholdName)</dt>
+                    <dd class="col-sm-8">
+                        @if (households.Count == 0)
+                        {
+                            <span>
+                                @HouseholdMessages.NoHouseholdJoined
+                                <a asp-controller="Household" asp-action="Create">
+                                    @HouseholdMessages.CreateNewHouseholdLink
+                                </a>
+                            </span>
+                            <span asp-validation-for="HouseholdId" class="text-danger small"></span>
+                        }
+                        else
+                        {
+                            <select asp-for="HouseholdId" asp-items="households" class="form-select">
+                                <option value="">-- Select a household --</option>
+                            </select>
+                            <span asp-validation-for="HouseholdId" class="text-danger small"></span>
+                        }
+                    </dd>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-3 pt-3 border-top">
+                    <a asp-action="MyTickets" class="btn btn-warning">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Submit Ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    @{
+        ViewData["TicketTypeSelector"] = "#" + Html.IdFor(m => m.TicketType);
+        ViewData["ProductSelectSelector"] = "#" + Html.IdFor(m => m.ProductId);
+        ViewData["ProductGroupSelector"] = "#product-field-group";
+        ViewData["MissingHintSelector"] = "#missing-barcode-hint";
+        ViewData["HouseholdSelectSelector"] = "#" + Html.IdFor(m => m.HouseholdId);
+        ViewData["HouseholdGroupSelector"] = "#household-field-group";
+    }
+    <partial name="_TicketFieldsScriptPartial" />
+}

@@ -1,0 +1,72 @@
+﻿@using Scantry.GCommon.Enums
+
+@{
+    string ticketTypeSelector = ViewData["TicketTypeSelector"] as string ?? "#TicketType";
+    string productSelectSelector = ViewData["ProductSelectSelector"] as string ?? "#ProductId";
+    string productGroupSelector = ViewData["ProductGroupSelector"] as string ?? "#product-field-group";
+    string missingHintSelector = ViewData["MissingHintSelector"] as string ?? "#missing-barcode-hint";
+
+    string householdSelectSelector = ViewData["HouseholdSelectSelector"] as string ?? "#HouseholdId";
+    string householdGroupSelector = ViewData["HouseholdGroupSelector"] as string ?? "#household-field-group";
+
+    string falseProductInfoValue = ((int)TicketTypes.FalseProductInfo).ToString();
+    string missingProductValue = ((int)TicketTypes.MissingProduct).ToString();
+    string householdIssueValue = ((int)TicketTypes.HouseholdIssue).ToString();
+}
+
+<script>
+    (function() {
+        const ticketTypeSelect = document.querySelector('@ticketTypeSelector');
+
+        const productGroup = document.querySelector('@productGroupSelector');
+        const productSelect = document.querySelector('@productSelectSelector');
+        const missingHint = document.querySelector('@missingHintSelector');
+
+        const householdGroup = document.querySelector('@householdGroupSelector');
+        const householdSelect = document.querySelector('@householdSelectSelector');
+
+        const falseProductInfoValue = '@falseProductInfoValue';
+        const missingProductValue = '@missingProductValue';
+        const householdIssueValue = '@householdIssueValue';
+
+        function updateTicketFieldsVisibility() {
+            if (!ticketTypeSelect) {
+                return;
+            }
+
+            const selected = ticketTypeSelect.value;
+            const showProductDropdown = selected === falseProductInfoValue;
+            const showMissingHint = selected === missingProductValue;
+            const showHouseholdDropdown = selected === householdIssueValue;
+
+            if (productGroup) {
+                productGroup.style.display = showProductDropdown ? '' : 'none';
+                if (!showProductDropdown && productSelect) {
+                    productSelect.value = '';
+                }
+            }
+
+            if (missingHint) {
+                missingHint.style.display = showMissingHint ? '' : 'none';
+            }
+
+            if (householdGroup) {
+                householdGroup.style.display = showHouseholdDropdown ? '' : 'none';
+
+                if (householdSelect) {
+                    if (!showHouseholdDropdown) {
+                        householdSelect.value = '';
+                    } else if (!householdSelect.value) {
+                        const realOptions = Array.from(householdSelect.options).filter(o => o.value !== '');
+                        if (realOptions.length === 1) {
+                            householdSelect.value = realOptions[0].value;
+                        }
+                    }
+                }
+            }
+        }
+
+        ticketTypeSelect?.addEventListener('change', updateTicketFieldsVisibility);
+        updateTicketFieldsVisibility();
+    })();
+</script>

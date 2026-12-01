@@ -90,6 +90,13 @@ namespace Scantry.Controllers
             return RedirectToAction("Index", "Product");
         }
 
+        public async Task<List<ProductServiceModel>> GetAllProducts()
+        {
+            List<ProductServiceModel> allProducts = await productService.GetAllProductsAsync();
+
+            return allProducts;
+        }
+
         private static List<string> GetSizeUnitsList()
         {
             return typeof(SizeUnits)

@@ -79,7 +79,7 @@ namespace Scantry.Controllers
 
             TempData["SuccessMessage"] = FavouriteUpdateSuccess;
 
-            string? referer = Request.Headers["Referer"].ToString();
+            string? referer = Request.Headers.Referer.ToString();
             if (!string.IsNullOrEmpty(referer))
             {
                 return Redirect(referer);
@@ -99,8 +99,6 @@ namespace Scantry.Controllers
                 return RedirectToAction("Index", "Household");
             }
 
-            ViewBag.Categories = new SelectList(GetCategoriesList(), model.Category);
-
             return View(model);
         }
 
@@ -109,7 +107,6 @@ namespace Scantry.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewBag.Categories = new SelectList(GetCategoriesList(), model.Category);
                 return View(model);
             }
 
@@ -141,7 +138,7 @@ namespace Scantry.Controllers
                 TempData["ErrorMessage"] = GeneralError;
             }
 
-            string? referer = Request.Headers["Referer"].ToString();
+            string? referer = Request.Headers.Referer.ToString();
             if (!string.IsNullOrEmpty(referer))
             {
                 return Redirect(referer);
@@ -193,15 +190,6 @@ namespace Scantry.Controllers
             }
 
             return RedirectToAction(nameof(MyProducts), new { id = householdId, householdName });
-        }
-
-        private static List<string> GetCategoriesList()
-        {
-            return typeof(HouseholdProductCategory)
-                .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
-                .Where(f => f.IsLiteral && !f.IsInitOnly && f.FieldType == typeof(string))
-                .Select(f => (string)f.GetValue(null)!)
-                .ToList();
         }
     }
 }

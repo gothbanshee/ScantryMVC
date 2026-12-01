@@ -6,7 +6,7 @@ namespace Scantry.Data
 {
     public static class IdentitySeeder
     {
-        public const string AdminRoleName = "Admin";
+        public const string AdminRoleName = "Administrator";
 
         public static async Task SeedAdminAsync(IServiceProvider serviceProvider, string? adminEmail = null, string? adminPassword = null)
         {

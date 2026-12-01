@@ -192,18 +192,12 @@ namespace Scantry.Core.Extensions
 
         extension(HouseholdProductEditModel editModel)
         {
-            public HouseholdProduct ToEditEntity(HouseholdProduct householdProduct)
+            public void ToEditEntity(HouseholdProduct householdProduct)
             {
-                return new HouseholdProduct
-                {
-                    Category = editModel.Category,
-                    CurrentQuantity = editModel.CurrentQuantity,
-                    MinimumThreshold = editModel.MinimumThreshold,
-                    ExpirationDate = editModel.ExpirationDate,
-                    IsFavourite = householdProduct.IsFavourite,
-                    ProductId = householdProduct.Product.ProductId,
-                    HouseholdId = householdProduct.HouseholdId
-                };
+                householdProduct.Category = editModel.Category;
+                householdProduct.CurrentQuantity = editModel.CurrentQuantity;
+                householdProduct.MinimumThreshold = editModel.MinimumThreshold;
+                householdProduct.ExpirationDate = editModel.ExpirationDate;
             }
         }
 
