@@ -1,0 +1,46 @@
+﻿<script>
+    (function () {
+        const rawSearchInput = document.getElementById('live-search-input');
+        const clearBtn = document.getElementById('clear-search-btn');
+        const noResults = document.getElementById('no-search-results');
+
+        if (!(rawSearchInput instanceof HTMLInputElement)) {
+            return;
+        }
+
+        const searchInput = rawSearchInput;
+
+        const searchableItems = Array.from(document.querySelectorAll('.searchable-item'))
+            .filter((el) => el instanceof HTMLElement)
+            .map((el) => ({
+                el,
+                searchText: (el.dataset.search || '').toLowerCase()
+            }));
+
+        function filterItems() {
+            const term = searchInput.value.trim().toLowerCase();
+            clearBtn?.classList.toggle('d-none', term.length === 0);
+
+            let visibleCount = 0;
+
+            for (const item of searchableItems) {
+                const isMatch = !term || item.searchText.includes(term);
+                item.el.classList.toggle('d-none', !isMatch);
+
+                if (isMatch) {
+                    visibleCount++;
+                }
+            }
+
+            noResults?.classList.toggle('d-none', term.length === 0 || visibleCount > 0);
+        }
+
+        searchInput.addEventListener('input', filterItems);
+
+        clearBtn?.addEventListener('click', function () {
+            searchInput.value = '';
+            filterItems();
+            searchInput.focus();
+        });
+    })();
+</script>

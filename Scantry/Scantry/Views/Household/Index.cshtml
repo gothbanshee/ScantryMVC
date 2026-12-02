@@ -6,6 +6,8 @@
 }
 
 <h2 class="text-center">My Households</h2>
+<partial name="_SearchBar" />
+
 <table class="table text-center justify-content-center align-middle">
 	<thead>
 		<tr>
@@ -17,7 +19,8 @@
 	<tbody>
 		@foreach (var household in Model)
 		{
-			<tr>
+			<tr class="searchable-item"
+				data-search="@($"{household.HouseholdName}")" style="width: 25%;">
 				<td>
 					<div class="d-flex flex-column flex-md-row gap-2">
 						<a href="#" onclick="shareHouseholdToken('@household.AccessToken'); return false;" class="btn btn-outline-warning btn-sm flex-fill py-2 text-center" title="Invite a user">
@@ -28,7 +31,9 @@
 						</button>
 					</div>
 				</td>
-				<td class="fw-semibold" style="width: 25%;">@household.HouseholdName</td>
+				<td class="fw-semibold">
+					@household.HouseholdName
+				</td>
 				<td>
 					<div class="action-buttons-grid">
 						<a asp-action="Details" asp-route-id="@household.HouseholdId" class="btn btn-primary py-2 text-center" title="View Details">
@@ -64,4 +69,6 @@
 
 @section Scripts {
 	<partial name="_ShareJoinLinkScriptPartial" />
+
+	<partial name="_SearchScriptPartial" />
 }

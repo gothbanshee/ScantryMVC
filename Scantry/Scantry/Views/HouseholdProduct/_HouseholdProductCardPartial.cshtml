@@ -1,8 +1,9 @@
 ﻿@using static Scantry.GCommon.Messages.HouseholdProductMessages
 @model Scantry.Core.Models.HouseholdProductServiceModel
 
-<div class="col">
-    <div class="card shadow border-0 h-auto">
+<div class="col product-card-item searchable-item"
+     data-search="@($"{Model.Product.Barcode} {Model.Product.Brand} {Model.Product.Model} {Model.Product.ProductType} {Model.Product.Variant}")">
+    <div class="card shadow-lg bg-light shadow border-0 h-auto">
         <div class="card-body px-3 pt-3 pb-2">
             <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
                 <div class="card-title">
@@ -12,30 +13,30 @@
                 </div>
             </div>
             <div class="card-subtitle d-flex flex-grow-1 justify-content-between">
-                <h6 class="text-muted fw-bold ">
+                <h5 class="text-muted fw-bold ">
                       @Model.Product.Model @Model.Product.Variant
                 </h5>
-                <span class="badge flex-shrink-0 @GetStatusBadgeClass(Model.Status)">
+                <span class="badge @GetStatusBadgeClass(Model.Status)">
                     @Model.Status
                 </span>
             </div>
             
             <ul class="list-group list-group-flush small mb-0">
-                <li class="list-group-item d-flex justify-content-between py-1 px-0">
+                <li class="list-group-item bg-transparent d-flex justify-content-between py-1 px-0">
                     <span class="fw-semibold">Category:</span>
                     <span>@Model.Category</span>
                 </li>
-                <li class="list-group-item d-flex justify-content-between py-1 px-0">
+                <li class="list-group-item bg-transparent d-flex justify-content-between py-1 px-0">
                     <span class="fw-semibold">Quantity:</span>
                     <span class="@(Model.IsLowStock ? "text-danger fw-bold" : "")">
                         @Model.CurrentQuantity (Min: @Model.MinimumThreshold)
                     </span>
                 </li>
-                <li class="list-group-item d-flex justify-content-between py-1 px-0">
+                <li class="list-group-item bg-transparent d-flex justify-content-between py-1 px-0">
                     <span class="fw-semibold">Size:</span>
                     <span>@Model.Product.SizeValue @Model.Product.SizeUnit</span>
                 </li>
-                <li class="list-group-item d-flex justify-content-between py-1 px-0">
+                <li class="list-group-item bg-transparent d-flex justify-content-between py-1 px-0">
                     <span class="fw-semibold">Expires:</span>
                     <span>@(Model.ExpirationDate?.ToShortDateString() ?? "No Expiry")</span>
                 </li>

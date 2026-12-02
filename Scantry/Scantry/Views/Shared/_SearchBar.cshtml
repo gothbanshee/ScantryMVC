@@ -1,0 +1,25 @@
+﻿@{
+    string inputId = ViewData["SearchInputId"] as string ?? "live-search-input";
+    string clearBtnId = ViewData["ClearBtnId"] as string ?? "clear-search-btn";
+    string noResultsId = ViewData["NoResultsId"] as string ?? "no-search-results";
+}
+
+<div class="input-group mb-3">
+    <span class="input-group-text"><i class="bi bi-search"></i></span>
+    <input type="text"
+           id="@inputId"
+           class="form-control pe-5"
+           placeholder="@SearchMessages.SearchPlaceholder"
+           autocomplete="off" />
+    <button type="button"
+            id="@clearBtnId"
+            class="btn p-0 border-0 bg-transparent btn-outline-primary d-none position-absolute top-50 end-0 translate-middle-y me-2"
+            aria-label="Clear search"
+            style="line-height: 1; z-index: 5;">
+        <i class="bi bi-x-circle-fill fs-5"></i>
+    </button>
+</div>
+
+<div id="@noResultsId" class="alert alert-info text-center py-2 shadow-sm d-none" role="alert">
+    @SearchMessages.NoItemsFound
+</div>

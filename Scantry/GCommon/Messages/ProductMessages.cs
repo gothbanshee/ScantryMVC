@@ -10,6 +10,6 @@
 
         /* Edit local product */
         public const string productEditFail = "Failed to update product. Please try again.";
-        public const string productEditSuccess = "Local catalogue product updated!";
+        public const string productEditSuccess = "Catalogue product updated!";
     }
 }
